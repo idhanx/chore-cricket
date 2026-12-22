@@ -2,6 +2,8 @@
 
 A cricket-style browser game about a real hostel problem: shared chores that nobody owns. Dishes, trash and laundry pile up, one person quietly does most of it, and the room ends in a fight. Bat each chore away, or hand it to a roommate. An **AI captain** learns who actually finishes chores and suggests a fair plan. You decide whether to trust it.
 
+**Play it:** https://chore-cricket.vercel.app/
+
 Built for LARPATHON (Dec 22, 2026). Repo started after kickoff.
 
 ## The problem, as game mechanics
