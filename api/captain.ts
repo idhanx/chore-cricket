@@ -13,7 +13,7 @@ const chore = (v: unknown) => (CHORES.includes(String(v)) ? String(v) : 'Dishes'
 
 export default async function handler(req: Req, res: Res) {
   const key = process.env.GROQ_API_KEY
-  if (req.method !== 'POST' || !key) return res.status(204).end()
+  if (req.method !== 'POST' || !key) { console.error('captain: no POST or GROQ_API_KEY missing'); return res.status(204).end() }
   const b = (typeof req.body === 'string' ? safeParse(req.body) : req.body) as Record<string, any> | undefined
   if (!b) return res.status(204).end()
 
@@ -36,12 +36,12 @@ export default async function handler(req: Req, res: Res) {
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
       body: JSON.stringify({ model: process.env.CAPTAIN_MODEL || 'llama-3.1-8b-instant', temperature: 0.6, max_tokens: 90, messages: [{ role: 'system', content: system }, { role: 'user', content: JSON.stringify(facts) }] }),
     })
-    if (!r.ok) return res.status(204).end()
+    if (!r.ok) { console.error('captain: groq status', r.status); return res.status(204).end() }
     const data = (await r.json()) as { choices?: { message?: { content?: string } }[] }
     const text = (data.choices?.[0]?.message?.content ?? '').replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').trim().slice(0, 260)
     if (!text) return res.status(204).end()
     return res.status(200).json({ text })
-  } catch { return res.status(204).end() } finally { clearTimeout(timer) }
+  } catch (e) { console.error('captain: error', String(e)); return res.status(204).end() } finally { clearTimeout(timer) }
 }
 
 function safeParse(s: string) { try { return JSON.parse(s) } catch { return undefined } }
